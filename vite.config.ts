@@ -1,11 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    host: true, // <-- ВАЖНО: разрешает доступ по 127.0.0.1 и localhost
-  },
+    host: true,  // разрешает доступ извне контейнера
+    proxy: {
+      '/api': {  // все запросы /api/* -> бэкенд
+        target: 'http://localhost:8081',
+        changeOrigin: true,
+        secure: false,
+        // rewrite: (path) => path.replace(/^\/api/, '')  // убирает /api если бэк не ожидает
+      }
+    }
+  }
 })

@@ -1,14 +1,40 @@
 import axios from 'axios';
+import { User } from '../types';
 
-const api = axios.create({ baseURL: 'http://localhost:8080/api' });
+// Create axios instance with base URL and cookie support
+const api = axios.create({
+  baseURL: 'http://localhost:8081', // Match your Go port
+  withCredentials: true, // IMPORTANT: Sends cookies to backend
+});
 
-export const productService = {
-  getAll: (params?: any) => api.get('/products', { params }),
+export const authService = {
+  login: async (login: string, password: string) => {
+    const response = await api.post<User>('/users/login', { login, password });
+    return response;
+  },
+  register: async (login: string, fullName: string, email: string, password: string) => {
+    const response = await api.post<User>('/users/register', { 
+      login, 
+      full_name: fullName, 
+      email, 
+      password 
+    });
+    return response;
+  },
+  getCurrentUser: async () => {
+    return null; 
+  }
 };
 
-export const cartService = {
-  add: (userId: number, productId: number, quantity: number) => 
-    api.post('/cart/add', { user_id: userId, product_id: productId, quantity }),
+export const userService = {
+  getAll: () => api.get<User[]>('/users'),
+};
+
+export const adminService = {
+  getUsers: () => api.get<User[]>('/users'),
+  getAllOrders: () => api.get<any[]>('/orders'), 
+  getUserCart: (userId: number) => api.get(`/users/${userId}/cart`),
+  deleteUser: (id: number) => api.delete(`/users/${id}`),
 };
 
 export default api;

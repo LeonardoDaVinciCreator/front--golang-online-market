@@ -1,60 +1,55 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-
-export interface User {
-  id: number;
-  login: string;
-  full_name: string;
-  email: string;
-  image?: string;
-  role_id?: number;
-  created_at: string;
-}
+import { User } from '../types';
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
-  login: (token: string, user: User) => void;
+  login: (user: User) => void; // Simplified: just save user info
   logout: () => void;
   isAdmin: boolean;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('token');
+    // On load, check if we have user info in localStorage (as a cache)
+    // Ideally, you'd call an API endpoint /me to verify the session cookie is valid
     const savedUser = localStorage.getItem('user');
-    if (savedToken && savedUser) {
+    if (savedUser) {
       try {
-        setToken(savedToken);
         setUser(JSON.parse(savedUser));
       } catch (e) {
         console.error('Failed to parse saved user', e);
+        localStorage.removeItem('user');
       }
     }
+    setIsLoading(false);
   }, []);
 
-  const login = (newToken: string, newUser: User) => {
-    setToken(newToken);
+  const login = (newUser: User) => {
     setUser(newUser);
-    localStorage.setItem('token', newToken);
     localStorage.setItem('user', JSON.stringify(newUser));
   };
 
-  const logout = () => {
-    setToken(null);
+  const logout = async () => {
+    // Call backend logout if you implement it, otherwise just clear local state
+    // await api.post('/users/logout'); 
     setUser(null);
-    localStorage.removeItem('token');
     localStorage.removeItem('user');
+    window.location.href = '/login';
   };
 
   return (
     <AuthContext.Provider value={{ 
-      user, token, login, logout, 
-      isAdmin: user?.role_id === 2 
+      user, 
+      login, 
+      logout, 
+      isAdmin: user?.role_id === 2, // Assuming 2 is Admin based on your SQL/Go code
+      isLoading
     }}>
       {children}
     </AuthContext.Provider>

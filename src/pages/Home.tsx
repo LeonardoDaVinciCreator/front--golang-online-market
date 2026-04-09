@@ -7,7 +7,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    axios.get('http://localhost:8080/api/products')
+    axios.get('http://localhost:8081/api/products')
       .then(res => {
         setProducts(res.data);
         setLoading(false);
