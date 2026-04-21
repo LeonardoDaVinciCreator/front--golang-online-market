@@ -7,6 +7,7 @@ import Profile from './pages/Profile';
 import AdminUsers from './pages/AdminUsers';
 import AdminDashboard from './pages/AdminDashboard';
 import { ShoppingBag, User as UserIcon, LogOut } from 'lucide-react';
+import Cart from './pages/Cart';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, adminOnly = false }: { children: JSX.Element, adminOnly?: boolean }) => {
@@ -81,6 +82,7 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+         <Route path="/cart" element={<Cart />} />
         <Route path="/profile" element={
           <ProtectedRoute>
             <Profile />
@@ -89,6 +91,11 @@ function AppRoutes() {
         <Route path="/admin" element={
           <ProtectedRoute adminOnly>
             <AdminDashboard /> 
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute adminOnly>
+            <AdminUsers /> 
           </ProtectedRoute>
         } />
       </Routes>

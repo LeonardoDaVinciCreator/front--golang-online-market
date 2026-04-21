@@ -1,10 +1,10 @@
+// src/services/api.ts
 import axios from 'axios';
-import { User } from '../types';
+import { User, Product } from '../types';
 
-// Create axios instance with base URL and cookie support
 const api = axios.create({
-  baseURL: 'http://localhost:8081', // Match your Go port
-  withCredentials: true, // IMPORTANT: Sends cookies to backend
+  baseURL: '/api',
+  withCredentials: true,
 });
 
 export const authService = {
@@ -26,6 +26,13 @@ export const authService = {
   }
 };
 
+export const productService = {
+  getAll: () => api.get<Product[]>('/products'),
+  getById: (id: number) => api.get<Product>(`/products/${id}`),
+  create: (product: Omit<Product, 'id'>) => api.post<Product>('/products', product),
+  delete: (id: number) => api.delete(`/products/${id}`),
+};
+
 export const userService = {
   getAll: () => api.get<User[]>('/users'),
 };
@@ -35,6 +42,22 @@ export const adminService = {
   getAllOrders: () => api.get<any[]>('/orders'), 
   getUserCart: (userId: number) => api.get(`/users/${userId}/cart`),
   deleteUser: (id: number) => api.delete(`/users/${id}`),
+};
+
+export const cartService = {
+  // Получить корзину текущего пользователя
+  get: () => api.get('/cart'),
+
+  addItem: (productId: number, quantity: number = 1) => 
+    api.post('/cart/items', { product_id: productId, quantity }),
+
+  updateItem: (itemId: number, quantity: number) => 
+    api.put(`/cart/items/${itemId}`, { quantity }),
+
+  removeItem: (itemId: number) => 
+    api.delete(`/cart/items/${itemId}`),
+
+  clear: () => api.delete('/cart'),
 };
 
 export default api;

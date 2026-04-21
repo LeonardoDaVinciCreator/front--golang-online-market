@@ -8,10 +8,10 @@ export default defineConfig({
     host: true,  // разрешает доступ извне контейнера
     proxy: {
       '/api': {  // все запросы /api/* -> бэкенд
-        target: 'http://localhost:8081',
+        target: 'http://host.docker.internal:8081',
         changeOrigin: true,
         secure: false,
-        // rewrite: (path) => path.replace(/^\/api/, '')  // убирает /api если бэк не ожидает
+        rewrite: (path) => path.replace(/^\/api/, '')  // убирает /api если бэк не ожидает
       }
     }
   }
