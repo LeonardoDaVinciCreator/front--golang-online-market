@@ -61,6 +61,18 @@ export interface OrderItem {
   subtotal: number;
 }
 
+export interface OrderItemDetail {
+  id: number;
+  product_id: number;
+  product_name: string;
+  quantity: number;
+  price_at_order: number;
+}
+
+export interface OrderWithItems extends Order {
+  items: OrderItemDetail[];
+}
+
 export interface Transaction {
   id: number;
   order_id: number;

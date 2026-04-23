@@ -42,6 +42,7 @@ export const adminService = {
   getAllOrders: () => api.get<any[]>('/orders'), 
   getUserCart: (userId: number) => api.get(`/users/${userId}/cart`),
   deleteUser: (id: number) => api.delete(`/users/${id}`),
+  getUserOrders: (userId: number) => api.get(`/orders?user_id=${userId}`),
 };
 
 export const cartService = {
@@ -58,6 +59,12 @@ export const cartService = {
     api.delete(`/cart/items/${itemId}`),
 
   clear: () => api.delete('/cart'),
+};
+
+export const orderService = {
+  create: (data: { delivery_address: string; payment_method: string }) =>
+    api.post('/orders', data),
+  getUserOrders: () => api.get<OrderWithItems[]>('/orders'),
 };
 
 export default api;

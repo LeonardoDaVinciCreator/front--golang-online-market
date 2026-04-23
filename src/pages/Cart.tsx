@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { cartService, productService } from '../services/api';
+import { cartService, productService, orderService } from '../services/api';
 import { CartItem, Product } from '../types';
 import { Trash2, Plus, Minus } from 'lucide-react';
 
@@ -28,7 +28,6 @@ export default function Cart() {
       const res = await cartService.get();
       const { cart, items } = res.data;
 
-      // Получаем детали продуктов для каждого элемента корзины
       const enrichedItems = await Promise.all(
         items.map(async (item: any) => {
           const productRes = await productService.getById(item.product_id);
@@ -54,7 +53,7 @@ export default function Cart() {
     if (newQty < 1) return;
     try {
       await cartService.updateItem(itemId, newQty);
-      await fetchCart(); // обновляем данные
+      await fetchCart();
     } catch (err) {
       console.error('Ошибка обновления количества:', err);
     }
@@ -77,6 +76,42 @@ export default function Cart() {
       setCartInfo(null);
     } catch (err) {
       console.error('Ошибка очистки корзины:', err);
+    }
+  };
+
+  const handleCheckout = async () => {
+    if (!user || items.length === 0) return;    
+
+    const method = confirm('Оплата картой? (Отмена = наличными)') ? 'Card' : 'Cash';
+
+    let address = '';
+
+    while (true) {
+      address = prompt(
+        'Введите адрес доставки в формате:\n' +
+        'Россия, Московская область, Москва, ул. Тверская, д. 10\n',
+        address || 'Россия, Московская область, Москва, ул. Примерная, д. 1'
+      );
+
+      if (address === null) {
+        return;
+      }
+
+      try {
+        await orderService.create({
+          delivery_address: address,
+          payment_method: method,
+        });
+        alert('✅ Заказ оформлен!');
+        setItems([]);
+        setCartInfo(null);
+        navigate('/profile');
+        break; // <-- выход из цикла после успеха
+      } catch (err: any) {
+        const errorMsg = err.response?.data || 'Ошибка оформления заказа';
+        alert(`❌ ${errorMsg}\nВведите адрес согласно примеру.`);
+        // цикл продолжается, пользователь вводит адрес снова
+      }
     }
   };
 
@@ -179,7 +214,7 @@ export default function Cart() {
               <span className="text-pink-600">{total.toFixed(2)} ₽</span>
             </div>
             <button
-              onClick={() => navigate('/checkout')}
+              onClick={handleCheckout}
               className="btn-primary w-full py-3 text-lg"
             >
               Оформить заказ
